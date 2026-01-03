@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINT Portal | ЛИЛИЯ БІЛОКОБІЛА</title>
+    <style>
+        /* RESET */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000000;
+            color: #ffffff;
+            line-height: 1.4;
+        }
+        
+        /* LOGIN SCREEN */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .login-box {
+            background: #111111;
+            border: 1px solid #333333;
+            padding: 60px 40px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-title {
+            font-size: 18px;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #ffffff;
+            font-family: 'Courier New';
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+        
+        /* MAIN INTERFACE */
+        .main-interface {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        /* HEADER */
+        .header {
+            background: #111111;
+            border-bottom: 1px solid #333333;
+            padding: 20px 40px;
+        }
+        
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .case-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .case-id {
+            font-size: 11px;
+            color: #888888;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: 1px solid #666666;
+            color: #ffffff;
+            padding: 8px 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        
+        /* TABS */
+        .tabs {
+            display: flex;
+            background: #000000;
+            border-bottom: 1px solid #333333;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #111111;
+            border: none;
+            border-right: 1px solid #333333;
+            color: #888888;
+            font-family: 'Courier New';
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        
+        .tab:last-child { border-right: none; }
+        .tab.active { background: #000000; color: #ffffff; border-bottom: 2px solid #ffffff; }
+        
+        /* CONTENT AREA */
+        .content {
+            padding: 40px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* DATA GRID STYLE */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .data-card {
+            background: #111111;
+            border: 1px solid #333333;
+            padding: 25px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333333;
+        }
+        
+        .card-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .card-id {
+            font-size: 11px;
+            color: #888888;
+        }
+        
+        .data-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #222222;
+        }
+        
+        .data-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .item-label {
+            font-size: 11px;
+            color: #888888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .item-value {
+            font-size: 14px;
+            word-break: break-all;
+        }
+        
+        .confidence {
+            font-size: 11px;
+            color: #666666;
+            margin-top: 5px;
+        }
+        
+        .verified {
+            color: #00ff00;
+        }
+        
+        .unverified {
+            color: #ff0000;
+        }
+        
+        /* CHAIN VIEW */
+        .chain-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .chain-step {
+            margin-bottom: 40px;
+            padding-left: 40px;
+            border-left: 1px solid #333333;
+            position: relative;
+        }
+        
+        .chain-step:last-child {
+            border-left: none;
+        }
+        
+        .step-number {
+            position: absolute;
+            left: -12px;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            background: #000000;
+            border: 1px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+        
+        .step-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        /* ANALYSIS TAB */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .analysis-card {
+            background: #111111;
+            border: 1px solid #333333;
+            padding: 25px;
+        }
+        
+        .risk-item {
+            margin-bottom: 15px;
+            padding-left: 15px;
+            border-left: 2px solid #ffffff;
+        }
+        
+        /* FOOTER */
+        .footer {
+            background: #111111;
+            border-top: 1px solid #333333;
+            padding: 20px 40px;
+            text-align: center;
+            font-size: 11px;
+            color: #666666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .content { padding: 20px; }
+            .grid-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-title">Система OSINT-расследования</div>
+            <button class="login-btn" id="loginBtn">Войти в систему</button>
+        </div>
+    </div>
+    
+    <!-- MAIN INTERFACE -->
+    <div class="main-interface" id="mainInterface">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="case-header">
+                <div>
+                    <div class="case-title">Расследование: Лилия Білокобіла</div>
+                    <div class="case-id">Дело № OSINT-2024-001 | Обновлено: 03.01.2026</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">ВЫХОД</button>
+            </div>
+            
+            <!-- TABS -->
+            <div class="tabs">
+                <button class="tab active" data-tab="data">Данные</button>
+                <button class="tab" data-tab="chain">Цепочка</button>
+                <button class="tab" data-tab="analysis">Анализ</button>
+                <button class="tab" data-tab="grid">Сетка</button>
+            </div>
+        </header>
+        
+        <!-- CONTENT -->
+        <div class="content">
+            <!-- TAB 1: ДАННЫЕ -->
+            <div class="tab-content active" id="dataTab">
+                <div class="grid-container">
+                    <!-- ЛИЧНОСТИ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Личности</div>
+                            <div class="card-id">01</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Основное ФИО</div>
+                            <div class="item-value">БІЛОКОБІЛА ЛИЛИЯ ОЛЕКСЇВНА</div>
+                            <div class="confidence">Документ: Паспорт СВ995049</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Альтернативные ФИО</div>
+                            <div class="item-value">МАРТЬЯНОВА ЛИЛИЯ АЛЕКСАНДРОВНА (40%)</div>
+                            <div class="item-value">НУРТЯНОВА ЛІЛІЯ ОЛЕКСІЇВНА (20%)</div>
+                            <div class="item-value">ПУШИНА ЛИЛЯ (девичья)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Дата рождения</div>
+                            <div class="item-value">31.03.1990</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">ИНН</div>
+                            <div class="item-value">3296210286</div>
+                        </div>
+                    </div>
+                    
+                    <!-- КОНТАКТЫ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Контакты</div>
+                            <div class="card-id">02</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Основной телефон</div>
+                            <div class="item-value">380966888427</div>
+                            <div class="confidence">Оператор: KyivStar (2022)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Доп. телефон</div>
+                            <div class="item-value">380619244290</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Email</div>
+                            <div class="item-value">lilija31031990@gmail.com</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Телефон дочери</div>
+                            <div class="item-value">0988891573 (Маргарита Пушина)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- АДРЕСА -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Адреса</div>
+                            <div class="card-id">03</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Основной адрес</div>
+                            <div class="item-value">с. КОНСТАНТИНОВКА, ул. ГАГАРИНА, 12</div>
+                            <div class="confidence">Банковские записи (2020)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Второй адрес</div>
+                            <div class="item-value">с. КОНСТАНТИНОВКА, ул. ШЕВЧЕНКО, 51</div>
+                            <div class="confidence">Альфа-Банк, Ощадбанк (2015-2020)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Третий адрес</div>
+                            <div class="item-value">с. КОНСТАНТИНОВКА, ул. ФРУНЗЕ, 225</div>
+                            <div class="confidence">Полиция (2015-2018)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">АКТУАЛЬНЫЙ АДРЕС</div>
+                            <div class="item-value">г. КРИВОЙ РОГ, ул. ГРИЦЕВЦА, 5А, кв.38</div>
+                            <div class="confidence unverified">⚠️ Требует проверки</div>
+                        </div>
+                    </div>
+                    
+                    <!-- ДОКУМЕНТЫ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Документы</div>
+                            <div class="card-id">04</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Паспорт</div>
+                            <div class="item-value">СВ995049</div>
+                            <div class="confidence">Выдан: 23.05.2006, МЕЛИТОПОЛЬСКИМ ГО УМВД</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">ИНН</div>
+                            <div class="item-value">3296210286</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Гос. регистрации</div>
+                            <div class="item-value">ukc.gov.ua (2015-2022)</div>
+                            <div class="confidence">Действительно до: 2999-12-31</div>
+                        </div>
+                    </div>
+                    
+                    <!-- БАНКИ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Банковские счета</div>
+                            <div class="card-id">05</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">ПриватБанк</div>
+                            <div class="item-value">Логин: 380966888427 (2018-2020)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Альфа-Банк</div>
+                            <div class="item-value">Адрес: ул. Шевченко, 51</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Ощадбанк</div>
+                            <div class="item-value">Адрес: ул. Шевченко, 51 (2015)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- СОЦСЕТИ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Онлайн-активность</div>
+                            <div class="card-id">06</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">ВКонтакте</div>
+                            <div class="item-value">id132367460 (Богатырева Инна / Белов Рузанна)</div>
+                            <div class="confidence">Телефон: 380966888427 (2012-2021)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Telegram</div>
+                            <div class="item-value">@liliia310319 (7990777051)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Резюме</div>
+                            <div class="item-value">grc.ua (01.08.2019)</div>
+                            <div class="confidence">Специализация: Управление персоналом</div>
+                        </div>
+                    </div>
+                    
+                    <!-- ИНЦИДЕНТЫ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Инциденты</div>
+                            <div class="card-id">07</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Обращения в полицию</div>
+                            <div class="item-value">8+ случаев (2015-2018)</div>
+                            <div class="confidence">ВІДДІЛИ ПОЛІЦІЇ ГУНП ЗАПОРІЗЬКОЇ ОБЛАСТІ</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Примеры дат</div>
+                            <div class="item-value">15.10.2015, 31.03.2016, 29.06.2016</div>
+                            <div class="item-value">05.03.2018, 05.05.2018</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">GetContact (2020)</div>
+                            <div class="item-value">Телефон сохранён как "лиля пушина"</div>
+                        </div>
+                    </div>
+                    
+                    <!-- СВЯЗИ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Семейные связи</div>
+                            <div class="card-id">08</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Дочь</div>
+                            <div class="item-value">Пушина Маргарита Олександрівна</div>
+                            <div class="confidence">Дата рождения: 16.01.2010</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Девичья фамилия</div>
+                            <div class="item-value">ПУШИНА (установлена через дочь)</div>
+                            <div class="confidence">VK 2012: "Пушина Лиля", пароль: irunap92</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Возможный отец</div>
+                            <div class="item-value">Пушин (предположительно умер)</div>
+                            <div class="confidence">Требует проверки</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB 2: ЦЕПОЧКА -->
+            <div class="tab-content" id="chainTab">
+                <div class="chain-container">
+                    <div class="chain-step">
+                        <div class="step-number">01</div>
+                        <div class="step-title">Установление личности</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Исходные данные</div>
+                                <div class="item-value">БІЛОКОБІЛА ЛИЛИЯ ОЛЕКСЇВНА (31.03.1990)</div>
+                                <div class="confidence">Источник: ПриватБанк 2020, паспортные данные</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">02</div>
+                        <div class="step-title">Привязка контактов</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Телефон → Email</div>
+                                <div class="item-value">380966888427 → lilija31031990@gmail.com</div>
+                                <div class="confidence">Подтверждено: VK, банки, государственные реестры</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">03</div>
+                        <div class="step-title">Установление адресов</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Банковские записи → Адреса</div>
+                                <div class="item-value">ПриватБанк, Альфа-Банк, Ощадбанк → с. Константиновка</div>
+                                <div class="confidence">Три подтвержденных адреса в одном селе</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="item-label">Новый адрес</div>
+                                <div class="item-value">г. Кривой Рог, ул. Грицевца, 5А, кв.38</div>
+                                <div class="confidence unverified">⚠️ Новые данные, требуют проверки</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">04</div>
+                        <div class="step-title">Обнаружение альтернативных ФИО</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Мартьянова, Нуртянова, Пушина</div>
+                                <div class="item-value">Смена фамилий через банки, полицию, VK</div>
+                                <div class="confidence">Цепочка: Пушина → Мартьянова → Білокобіла → Нуртянова</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">05</div>
+                        <div class="step-title">Установление семейных связей</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Дочь → Девичья фамилия</div>
+                                <div class="item-value">Пушина Маргарита (2010) → фамилия "Пушина"</div>
+                                <div class="confidence">Ключ к установлению ранней истории</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB 3: АНАЛИЗ -->
+            <div class="tab-content" id="analysisTab">
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-title">Красные флаги</div>
+                        </div>
+                        <div class="risk-item">Множественные ФИО (4+ изменения фамилии)</div>
+                        <div class="risk-item">Частые обращения в полицию (8+ случаев)</div>
+                        <div class="risk-item">Использование фейковых имен в соцсетях</div>
+                        <div class="risk-item">Возможный переезд в Кривой Рог без обновления регистрации</div>
+                        <div class="risk-item">Несоответствие данных в разных источниках</div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-title">Следующие шаги</div>
+                        </div>
+                        <div class="risk-item">1. <strong>Приоритет:</strong> Проверить адрес в Кривом Роге (Грицевца 5А, кв.38)</div>
+                        <div class="risk-item">2. Запросить судебные дела по ИНН 3296210286</div>
+                        <div class="risk-item">3. Проверить информацию об отце (фамилия Пушин)</div>
+                        <div class="risk-item">4. Установить причины обращений в полицию</div>
+                        <div class="risk-item">5. Проверить трудовую историю через ПФУ</div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-title">Версии</div>
+                        </div>
+                        <div class="risk-item"><strong>Версия A:</strong> Частая смена фамилий из-за замужества/развода</div>
+                        <div class="risk-item"><strong>Версия B:</strong> Попытка скрыть историю/кредитную историю</div>
+                        <div class="risk-item"><strong>Версия C:</strong> Жертва домашнего насилия (частые вызовы полиции)</div>
+                        <div class="risk-item"><strong>Версия D:</strong> Переезд в Кривой Рог для работы/новой жизни</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB 4: СЕТКА -->
+            <div class="tab-content" id="gridTab">
+                <div class="grid-container">
+                    <!-- СЕТКА КАК В ВАШЕМ ПРИМЕРЕ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Сетка связей</div>
+                        </div>
+                        <div style="font-size: 12px; line-height: 1.8;">
+                            <div style="margin-bottom: 15px;"><strong>ЦЕНТРАЛЬНАЯ ФИГУРА:</strong><br>ЛИЛИЯ БІЛОКОБІЛА</div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>└── Телефон:</strong> 380966888427</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── Email:</strong> lilija31031990@gmail.com</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── VK:</strong> id132367460 (фейк)</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── Telegram:</strong> @liliia310319</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>└── Банки:</strong> 3 привязки</div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>└── Адреса:</strong></div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── Константиновка:</strong> Гагарина 12, Шевченко 51, Фрунзе 225</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>└── Кривой Рог:</strong> Грицевца 5А, кв.38 <span style="color:#ff0000;">⚠</span></div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>└── Дочь:</strong> Пушина Маргарита</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>└── Телефон:</strong> 0988891573</div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>└── ФИО-вариации:</strong> 4 подтвержденных</div>
+                            <div style="margin-left: 20px;">
+                                <div>├── Пушина (девичья)</div>
+                                <div>├── Мартьянова</div>
+                                <div>├── Білокобіла</div>
+                                <div>└── Нуртянова</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Хронология</div>
+                        </div>
+                        <div style="font-size: 12px; line-height: 1.8;">
+                            <div style="margin-bottom: 10px;"><strong>2006:</strong> Выдан паспорт СВ995049</div>
+                            <div style="margin-bottom: 10px;"><strong>2010:</strong> Рождение дочери Маргариты</div>
+                            <div style="margin-bottom: 10px;"><strong>2012:</strong> VK как "Пушина Лиля"</div>
+                            <div style="margin-bottom: 10px;"><strong>2015:</strong> Первое обращение в полицию</div>
+                            <div style="margin-bottom: 10px;"><strong>2015-2018:</strong> 8+ обращений в полицию</div>
+                            <div style="margin-bottom: 10px;"><strong>2018:</strong> Банковские записи как Білокобіла</div>
+                            <div style="margin-bottom: 10px;"><strong>2019:</strong> Резюме на grc.ua (HR)</div>
+                            <div style="margin-bottom: 10px;"><strong>2020:</strong> GetContact: "лиля пушина"</div>
+                            <div style="margin-bottom: 10px;"><strong>2022:</strong> KyivStar записи</div>
+                            <div><strong>2024:</strong> <strong>АКТУАЛЬНЫЙ:</strong> Переезд в Кривой Рог</div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Источники данных</div>
+                        </div>
+                        <div style="font-size: 12px; line-height: 1.8;">
+                            <div style="margin-bottom: 10px;">✔ ПриватБанк (2020)</div>
+                            <div style="margin-bottom: 10px;">✔ Альфа-Банк</div>
+                            <div style="margin-bottom: 10px;">✔ Ощадбанк (2015)</div>
+                            <div style="margin-bottom: 10px;">✔ KyivStar (2022)</div>
+                            <div style="margin-bottom: 10px;">✔ VK (2012-2021)</div>
+                            <div style="margin-bottom: 10px;">✔ Полиция (2015-2018)</div>
+                            <div style="margin-bottom: 10px;">✔ Госреестры (2015-2022)</div>
+                            <div style="margin-bottom: 10px;">✔ GetContact (2020)</div>
+                            <div style="margin-bottom: 10px;">✔ grc.ua (2019)</div>
+                            <div>✔ Телефонные справочники</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FOOTER -->
+        <footer class="footer">
+            OSINT Расследование | Данные актуальны на 03.01.2026 | Версия 1.1 | Кривой Рог добавлен
+        </footer>
+    </div>
+
+    <script>
+        // ЭЛЕМЕНТЫ ДОМ
+        const loginScreen = document.getElementById('loginScreen');
+        const mainInterface = document.getElementById('mainInterface');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // ПРОВЕРКА АВТОРИЗАЦИИ
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('osintAuth');
+            if (isLoggedIn === 'true') {
+                loginScreen.style.display = 'none';
+                mainInterface.style.display = 'block';
+            }
+        }
+        
+        // ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            
+            // ВХОД ПО КНОПКЕ
+            loginBtn.addEventListener('click', function() {
+                localStorage.setItem('osintAuth', 'true');
+                loginScreen.style.display = 'none';
+                mainInterface.style.display = 'block';
+            });
+            
+            // ВЫХОД
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('osintAuth');
+                location.reload();
+            });
+            
+            // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Убираем активный класс у всех вкладок
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Добавляем активный класс текущей вкладке
+                    this.classList.add('active');
+                    document.getElementById(tabId + 'Tab').classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
